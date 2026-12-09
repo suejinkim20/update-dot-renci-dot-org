@@ -1,7 +1,10 @@
 import express from 'express';
 import { buildCallbackUrl, createAuthorizationParams, getOidcClient, getSessionUser } from '../services/oidc.js';
+import { authRateLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
+
+router.use(authRateLimiter);
 
 function sanitizeReturnTo(value) {
   if (typeof value !== 'string' || value.length === 0) return '/';

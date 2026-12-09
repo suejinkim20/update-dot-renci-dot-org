@@ -4,6 +4,7 @@ import express from 'express';
 import { validate } from '../schemas/validate.js';
 import { getProjects } from '../services/graphql.js';
 import { createItem, createSubitem } from '../services/monday.js';
+import { submissionRateLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
 
@@ -56,7 +57,7 @@ router.get('/', async (req, res) => {
 });
 
 // ── POST /api/projects ────────────────────────────────────────────────────────
-router.post('/', async (req, res) => {
+router.post('/', submissionRateLimiter, async (req, res) => {
   const result = validate('project.add', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });
@@ -231,7 +232,7 @@ router.post('/', async (req, res) => {
 });
 
 // ── POST /api/projects/update ─────────────────────────────────────────────────
-router.post('/update', async (req, res) => {
+router.post('/update', submissionRateLimiter, async (req, res) => {
   const result = validate('project.update', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });
@@ -299,7 +300,7 @@ router.post('/update', async (req, res) => {
 });
 
 // ── POST /api/projects/archive ────────────────────────────────────────────────
-router.post('/archive', async (req, res) => {
+router.post('/archive', submissionRateLimiter, async (req, res) => {
   const result = validate('project.archive', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });
