@@ -1,6 +1,7 @@
 // backend/routes/projects.js
 
 import express from 'express';
+import { requireSameOrigin } from '../middleware/csrf.js';
 import { validate } from '../schemas/validate.js';
 import { getProjects } from '../services/graphql.js';
 import { createItem, createSubitem } from '../services/monday.js';
@@ -57,7 +58,7 @@ router.get('/', async (req, res) => {
 });
 
 // ── POST /api/projects ────────────────────────────────────────────────────────
-router.post('/', submissionRateLimiter, async (req, res) => {
+router.post('/', requireSameOrigin, submissionRateLimiter, async (req, res) => {
   const result = validate('project.add', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });
@@ -232,7 +233,7 @@ router.post('/', submissionRateLimiter, async (req, res) => {
 });
 
 // ── POST /api/projects/update ─────────────────────────────────────────────────
-router.post('/update', submissionRateLimiter, async (req, res) => {
+router.post('/update', requireSameOrigin, submissionRateLimiter, async (req, res) => {
   const result = validate('project.update', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });
@@ -300,7 +301,7 @@ router.post('/update', submissionRateLimiter, async (req, res) => {
 });
 
 // ── POST /api/projects/archive ────────────────────────────────────────────────
-router.post('/archive', submissionRateLimiter, async (req, res) => {
+router.post('/archive', requireSameOrigin, submissionRateLimiter, async (req, res) => {
   const result = validate('project.archive', req.body);
   if (!result.valid) {
     return res.status(400).json({ errors: result.errors });

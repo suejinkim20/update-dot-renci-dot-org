@@ -1,5 +1,6 @@
 import express from 'express';
 import { buildCallbackUrl, createAuthorizationParams, getOidcClient, getSessionUser } from '../services/oidc.js';
+import { requireSameOrigin } from '../middleware/csrf.js';
 import { authRateLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
@@ -101,7 +102,7 @@ router.get('/callback', async (req, res) => {
   }
 });
 
-router.post('/logout', async (req, res) => {
+router.post('/logout', requireSameOrigin, async (req, res) => {
   try {
     if (!req.session) {
       return res.status(204).end();
