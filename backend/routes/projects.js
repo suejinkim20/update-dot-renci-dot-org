@@ -15,11 +15,22 @@ function truncate(text, label) {
   return `${text.slice(0, TRUNCATE_LENGTH)}...\n(Reply to this email for the full ${label}.)`;
 }
 
-function formatList(arr) {
+export function formatList(arr) {
   if (!Array.isArray(arr) || arr.length === 0) return 'None provided';
-  return arr
-    .map((v) => (typeof v === 'object' && v !== null ? v.name ?? v.slug : String(v)))
-    .join(', ');
+  const items = arr
+    .map((v) => {
+      if (typeof v !== 'object' || v === null) return String(v);
+
+      const primary = v.officialName ?? v.name ?? v.slug;
+      if (!primary) return null;
+
+      const short = v.officialName && v.shortName ? ` (${v.shortName})` : '';
+      const url = v.officialName && v.url ? ` - ${v.url}` : '';
+      return `${primary}${short}${url}`;
+    })
+    .filter(Boolean);
+
+  return items.length > 0 ? items.join(', ') : 'None provided';
 }
 
 function formatWebsites(arr) {
@@ -349,7 +360,7 @@ router.post('/archive', async (req, res) => {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function buildProjectUpdateSubitems(changes) {
+export function buildProjectUpdateSubitems(changes) {
   const subitems = [];
 
   for (const { field, label, value } of changes) {

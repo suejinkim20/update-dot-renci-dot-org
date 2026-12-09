@@ -48,6 +48,9 @@ spec:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          env:
+            - name: NODE_ENV
+              value: production
           ports:
             - name: api
               containerPort: 3001
